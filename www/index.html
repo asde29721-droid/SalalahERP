@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>صلالة للمحاسبة V10 الملكي</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
+<style>
+:root{--navy:#0A192F;--navy2:#172A45;--gold:#D4AF37;--gold2:#F3E5AB;--bg:#F4F6F9;--card:#FFFFFF;--text:#1E293B;--danger:#DC2626;--success:#16A34A;}
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);padding-bottom:75px;}
+.hidden{display:none!important;}
+.header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:14px 12px;border-bottom:3px solid var(--gold);text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+.brand-title{font-size:21px;font-weight:900;color:var(--gold);letter-spacing:0.5px;}
+.brand-sub{font-size:11px;color:var(--gold2);margin-top:3px;}
+.top-actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+.btn{border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:0.2s;}
+.btn:active{transform:scale(0.97);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#B8860B);color:#0A192F;}
+.btn-navy{background:var(--navy);color:var(--gold);border:1px solid var(--gold);}
+.btn-green{background:var(--success);color:#fff;}
+.btn-red{background:var(--danger);color:#fff;}
+.btn-outline{background:#fff;color:var(--navy);border:1px solid #CBD5E1;}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);border:1px solid #E2E8F0;}
+.card-title{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:10px;border-bottom:2px solid var(--gold);padding-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+input,select,textarea{width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:9px;font-size:14px;margin-bottom:8px;background:#fff;}
+.pin-box{max-width:340px;margin:16px auto;text-align:center;}
+.pin-display{font-size:26px;letter-spacing:10px;font-weight:900;background:#F8FAFC;border:2px solid var(--gold);border-radius:12px;padding:10px;margin-bottom:12px;color:var(--navy);min-height:52px;}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.key{background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:14px;font-size:20px;font-weight:800;color:var(--navy);cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,0.05);}
+.key:active{background:var(--gold);color:#000;}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);display:flex;justify-content:space-around;padding:8px 4px;border-top:2px solid var(--gold);z-index:99;}
+.nav-item{color:#CBD5E1;font-size:11px;text-align:center;cursor:pointer;flex:1;font-weight:700;}
+.nav-item.active{color:var(--gold);}
+.nav-item span{display:block;font-size:18px;margin-bottom:2px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-box{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:12px;border-radius:12px;border-right:4px solid var(--gold);}
+.stat-val{font-size:18px;font-weight:900;color:var(--gold);margin-top:4px;}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+th,td{padding:8px 6px;border-bottom:1px solid #E2E8F0;text-align:right;}
+th{background:#F1F5F9;color:var(--navy);font-weight:800;}
+.badge{padding:3px 7px;border-radius:6px;font-size:10px;font-weight:700;}
+.badge-gold{background:var(--gold2);color:#78350F;}
+.badge-green{background:#DCFCE7;color:#166534;}
+.chat-list-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #E2E8F0;cursor:pointer;}
+.chat-messages{height:300px;overflow-y:auto;background:#EFEAE2;padding:10px;border-radius:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:80%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.4;word-wrap:break-word;}
+.msg-me{background:#DCF8C6;align-self:flex-start;border-bottom-right-radius:2px;}
+.msg-other{background:#FFFFFF;align-self:flex-end;border-bottom-left-radius:2px;}
+.msg-time{font-size:10px;color:#64748B;margin-top:4px;text-align:left;}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px;}
+.modal-content{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;border:2px solid var(--gold);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <svg width="100%" height="58" viewBox="0 0 360 58" style="max-width:360px;margin:auto;display:block;">
+    <defs>
+      <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#F3E5AB"/>
+        <stop offset="50%" stop-color="#D4AF37"/>
+        <stop offset="100%" stop-color="#AA771C"/>
+      </linearGradient>
+    </defs>
+    <polygon points="315,6 340,26 315,46 290,26" fill="none" stroke="url(#gGold)" stroke-width="2.5"/>
+    <rect x="306" y="26" width="4" height="10" fill="url(#gGold)"/>
+    <rect x="313" y="20" width="4" height="16" fill="url(#gGold)"/>
+    <rect x="320" y="14" width="4" height="22" fill="url(#gGold)"/>
+    <text x="165" y="27" text-anchor="middle" fill="url(#gGold)" font-size="21" font-weight="900">صلالة للمحاسبة V10</text>
+    <path d="M 55 34 Q 165 44 275 32" fill="none" stroke="url(#gGold)" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="165" y="51" text-anchor="middle" fill="#F3E5AB" font-size="11" font-weight="700">اليمن - غيل باوزير | +967777359762</text>
+  </svg>
+  <div class="top-actions">
+    <button class="btn btn-gold" onclick="openChatHub()">💬 تواصل صلالة المباشر (مفتوح للجميع)</button>
+    <button class="btn btn-navy hidden" id="btnLogout" onclick="logout()">🔒 خروج</button>
+  </div>
+</div>
+
+<!-- شاشة الدخول -->
+<div id="loginScreen" class="card pin-box">
+  <div class="card-title" style="justify-content:center;">🔐 بوابة النظام المحاسبي</div>
+  <p style="font-size:12px;color:#64748B;margin-bottom:10px;">المدير العام (صلاحية كاملة والتعديل): <b>1234</b> | الكاشير: <b>0000</b></p>
+  <div class="pin-display" id="pinDisplay"></div>
+  <div class="keypad">
+    <button class="key" onclick="pressPin('1')">1</button>
+    <button class="key" onclick="pressPin('2')">2</button>
+    <button class="key" onclick="pressPin('3')">3</button>
+    <button class="key" onclick="pressPin('4')">4</button>
+    <button class="key" onclick="pressPin('5')">5</button>
+    <button class="key" onclick="pressPin('6')">6</button>
+    <button class="key" onclick="pressPin('7')">7</button>
+    <button class="key" onclick="pressPin('8')">8</button>
+    <button class="key" onclick="pressPin('9')">9</button>
+    <button class="key" style="color:#DC2626;" onclick="clearPin()">مسح</button>
+    <button class="key" onclick="pressPin('0')">0</button>
+    <button class="key" style="background:var(--gold);color:#0A192F;" onclick="submitPin()">دخول</button>
+  </div>
+</div>
+
+<!-- التطبيق المحاسبي -->
+<div id="appMain" class="hidden">
+  <div id="roleBanner" style="background:var(--gold2);color:#78350F;text-align:center;padding:6px;font-size:12px;font-weight:800;"></div>
+
+  <!-- التبويب 1: الرئيسية -->
+  <div id="tab-home" class="tab-sec">
+    <div class="card">
+      <div class="card-title">📊 الملخص المالي والرقابي <span class="badge badge-gold" id="trialBadge"></span></div>
+      <div class="grid-2">
+        <div class="stat-box"><div>إجمالي المبيعات</div><div class="stat-val" id="statSales">0</div></div>
+        <div class="stat-box"><div>رصيد الصناديق والبنوك</div><div class="stat-val" id="statFunds">0</div></div>
+        <div class="stat-box"><div>عدد الفواتير</div><div class="stat-val" id="statInvCount">0</div></div>
+        <div class="stat-box"><div>عدد الأصناف</div><div class="stat-val" id="statItemsCount">0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚡ اختصارات سريعة</div>
+      <div class="grid-2">
+        <button class="btn btn-navy" onclick="switchTab('invoices')">🧾 فاتورة جديدة</button>
+        <button class="btn btn-navy" onclick="switchTab('vouchers')">💸 سند قبض / صرف</button>
+        <button class="btn btn-navy" onclick="switchTab('funds')">🏦 الصناديق والبنوك</button>
+        <button class="btn btn-gold" onclick="openActivationModal()">🔑 التفعيل والسحابة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- التبويب 2: الفواتير (مع التعديل للمدير) -->
+  <div id="tab-invoices" class="tab-sec hidden">
+    <div class="card">
+      <div class="card-title">🧾 إصدار / تعديل فاتورة</div>
+      <input type="hidden" id="editInvId">
+      <select id="invType"><option value="بيع">فاتورة مبيعات</option><option value="شراء">فاتورة مشتريات</option></select>
+      <input type="text" id="invCustomer" placeholder="اسم العميل / المورد">
+      <input type="text" id="invItem" placeholder="اسم الصنف أو البيان">
+      <div class="grid-2">
+        <input type="number" id="invQty" placeholder="الكمية" value="1">
+        <input type="number" id="invPrice" placeholder="السعر">
+      </div>
+      <select id="invFund"></select>
+      <div class="grid-2">
+        <button class="btn btn-gold" onclick="saveInvoice()">💾 حفظ الفاتورة</button>
+        <button class="btn btn-outline" onclick="resetInvoiceForm()">🔄 إلغاء التعديل</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 سجل الفواتير (إمكانية التعديل للمدير)</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>#</th><th>النوع</th><th>العميل</th><th>الصنف</th><th>الإجمالي</th><th>إجراء</th></tr></thead>
+          <tbody id="invTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- التبويب 3: السندات والقيود (مع التعديل للمدير) -->
+  <div id="tab-vouchers" class="tab-sec hidden">
+    <div class="card">
+      <div class="card-title">💸 سند قبض / صرف / قيد</div>
+      <input type="hidden" id="editVouchId">
+      <select id="vouchType"><option value="سند قبض">سند قبض (وارد)</option><option value="سند صرف">سند صرف (صادر)</option><option value="قيد يومية">قيد يومية</option></select>
+      <input type="text" id="vouchParty" placeholder="الطرف / الحساب">
+      <input type="number" id="vouchAmount" placeholder="المبلغ">
+      <input type="text" id="vouchNote" placeholder="البيان / الملاحظة">
+      <select id="vouchFund"></select>
+      <div class="grid-2">
+        <button class="btn btn-gold" onclick="saveVoucher()">💾 حفظ العملية</button>
+        <button class="btn btn-outline" onclick="resetVoucherForm()">🔄 مسح</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📑 سجل السندات والعمليات المالية</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>النوع</th><th>الحساب</th><th>المبلغ</th><th>البيان</th><th>إجراء</th></tr></thead>
+          <tbody id="vouchTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- التبويب 4: الصناديق والبنوك وشركات الصرافة -->
+  <div id="tab-funds" class="tab-sec hidden">
+    <div class="card">
+      <div class="card-title">🏦 إضافة صندوق / بنك / شركة صرافة</div>
+      <input type="text" id="fundName" placeholder="الاسم (مثلاً: الصندوق الرئيسي، بنك الكريمي، النجم)">
+      <select id="fundCategory"><option value="صندوق نقدي">صندوق نقدي</option><option value="بنك">بنك</option><option value="شركة صرافة">شركة صرافة</option></select>
+      <input type="number" id="fundBalance" placeholder="الرصيد الافتتاحي">
+      <button class="btn btn-gold" style="width:100%;" onclick="addFund()">➕ إضافة الحساب</button>
+    </div>
+    <div class="card">
+      <div class="card-title">💰 أرصدة الصناديق والبنوك</div>
+      <table>
+        <thead><tr><th>الاسم</th><th>النوع</th><th>الرصيد</th><th>إجراء</th></tr></thead>
+        <tbody id="fundsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <div class="nav-bar">
+    <div class="nav-item active" onclick="switchTab('home',this)"><span>📊</span>الرئيسية</div>
+    <div class="nav-item" onclick="switchTab('invoices',this)"><span>🧾</span>الفواتير</div>
+    <div class="nav-item" onclick="switchTab('vouchers',this)"><span>💸</span>السندات</div>
+    <div class="nav-item" onclick="switchTab('funds',this)"><span>🏦</span>البنوك</div>
+  </div>
+</div>
+
+<!-- نافذة منصة التواصل (مفتوحة دائماً مثل واتساب) -->
+<div id="chatModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="card-title">💬 تواصل صلالة المباشر (سحابي) <button class="btn btn-red" style="padding:4px 10px;" onclick="closeModal('chatModal')">✖</button></div>
+    
+    <!-- تسجيل الهوية -->
+    <div id="chatSetup">
+      <p style="font-size:12px;margin-bottom:8px;">سجّل اسمك ورقم هاتفك للتراسل والاتصال الصوتي والمرئي مع أي مستخدم:</p>
+      <input type="text" id="myChatName" placeholder="اسمك التجاري أو الشخصي">
+      <input type="tel" id="myChatPhone" placeholder="رقم هاتفك (مثلاً 777359762)">
+      <button class="btn btn-gold" style="width:100%;" onclick="saveChatProfile()">✅ دخول الشبكة السحابية</button>
+    </div>
+
+    <!-- قائمة المحادثات -->
+    <div id="chatHome" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#F1F5F9;padding:8px;border-radius:8px;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:800;" id="myProfileLabel"></span>
+        <button class="btn btn-navy" style="padding:4px 8px;font-size:11px;" onclick="showAddContact()">+ محادثة جديدة</button>
+      </div>
+      <div id="addContactBox" class="hidden" style="background:#FFFBEB;padding:8px;border-radius:8px;border:1px solid var(--gold);margin-bottom:8px;">
+        <input type="text" id="newContactName" placeholder="اسم الشخص">
+        <input type="tel" id="newContactPhone" placeholder="رقم هاتف الشخص الآخر">
+        <button class="btn btn-green" style="width:100%;" onclick="addContact()">بدء المحادثة</button>
+      </div>
+      <div id="contactsList"></div>
+    </div>
+
+    <!-- غرفة المحادثة والاتصال -->
+    <div id="chatRoom" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:8px;border-radius:10px;margin-bottom:8px;">
+        <div>
+          <button class="btn btn-gold" style="padding:3px 8px;font-size:11px;" onclick="backToContacts()">🔙</button>
+          <span id="activePeerName" style="font-weight:800;font-size:13px;margin-right:6px;"></span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-green" style="padding:5px 9px;" onclick="startZegoCall(false)" title="اتصال صوتي">📞</button>
+          <button class="btn btn-gold" style="padding:5px 9px;" onclick="startZegoCall(true)" title="اتصال فيديو">📹</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="messagesBox"></div>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <button class="btn btn-navy" style="padding:9px;" onclick="toggleVoiceRecord()" id="btnRec">🎤</button>
+        <label class="btn btn-outline" style="padding:9px;margin:0;cursor:pointer;">📎<input type="file" id="chatFileInput" class="hidden" onchange="sendChatFile(this)"></label>
+        <input type="text" id="chatTextInput" placeholder="اكتب رسالتك هنا..." style="margin:0;flex:1;">
+        <button class="btn btn-gold" style="padding:9px 14px;" onclick="sendTextMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- حاوية مكالمة ZegoCloud -->
+    <div id="zegoContainer" class="hidden" style="width:100%;height:380px;margin-top:8px;border-radius:12px;overflow:hidden;"></div>
+  </div>
+</div>
+
+<!-- نافذة التفعيل -->
+<div id="activationModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="card-title">🔑 تفعيل النظام والنسخ الاحتياطي <button class="btn btn-red" style="padding:4px 10px;" onclick="closeModal('activationModal')">✖</button></div>
+    <p style="font-size:12px;margin-bottom:6px;">بصمة جهازك الخاصة:</p>
+    <div style="background:#F1F5F9;padding:10px;border-radius:8px;font-weight:900;text-align:center;color:var(--navy);margin-bottom:10px;" id="deviceIdText"></div>
+    <input type="text" id="actCodeInput" placeholder="أدخل كود التفعيل (SACT-...)">
+    <button class="btn btn-gold" style="width:100%;margin-bottom:8px;" onclick="activateApp()">✅ تفعيل النسخة الكاملة</button>
+    <a id="waOrderBtn" target="_blank" class="btn btn-green" style="width:100%;text-decoration:none;margin-bottom:10px;">📲 طلب كود التفعيل عبر واتساب</a>
+    <hr style="margin:10px 0;">
+    <div class="grid-2">
+      <button class="btn btn-navy" onclick="exportBackup()">☁️ تصدير نسخة</button>
+      <label class="btn btn-outline" style="margin:0;cursor:pointer;">📥 استعادة<input type="file" class="hidden" onchange="importBackup(this)"></label>
+    </div>
+  </div>
+</div>
+
+<script>
+// إعدادات السحابة المدمجة الخاصة بك
+const FIREBASE_URL = "https://salalaherp-default-rtdb.firebaseio.com";
+const ZEGO_APP_ID = 873902853;
+const ZEGO_SERVER_SECRET = "bfa550463d9420411db4bfdce13b322";
+
+let dbRef = null;
+try {
+  firebase.initializeApp({ databaseURL: FIREBASE_URL });
+  dbRef = firebase.database();
+} catch(e) { console.log("Offline mode"); }
+
+// إدارة البيانات المحلية
+let state = JSON.parse(localStorage.getItem('salalah_v10_data') || 'null') || {
+  invoices: [],
+  vouchers: [],
+  funds: [
+    { id: 1, name: 'الصندوق الرئيسي', type: 'صندوق نقدي', balance: 0 },
+    { id: 2, name: 'بنك الكريمي', type: 'بنك', balance: 0 }
+  ],
+  activated: false,
+  deviceId: 'SLH-' + Math.floor(100000 + Math.random() * 900000),
+  chatProfile: null,
+  contacts: []
+};
+
+function saveState() {
+  localStorage.setItem('salalah_v10_data', JSON.stringify(state));
+  renderAll();
+}
+
+let currentRole = null; // 'admin' or 'cashier'
+let currentPin = '';
+
+function pressPin(num) {
+  if (currentPin.length < 6) {
+    currentPin += num;
+    document.getElementById('pinDisplay').innerText = '•'.repeat(currentPin.length);
+  }
+}
+function clearPin() {
+  currentPin = '';
+  document.getElementById('pinDisplay').innerText = '';
+}
+function submitPin() {
+  if (currentPin === '1234') {
+    currentRole = 'admin';
+    enterApp('👑 وضع المدير العام (صلاحية كاملة مع التعديل والحذف)');
+  } else if (currentPin === '0000') {
+    currentRole = 'cashier';
+    enterApp('👤 وضع الكاشير (إدخال فقط - التعديل مقفل للمدير)');
+  } else {
+    alert('❌ الرمز السري غير صحيح! جرب 1234 للمدير أو 0000 للكاشير');
+    clearPin();
+  }
+}
+function enterApp(roleText) {
+  clearPin();
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appMain').classList.remove('hidden');
+  document.getElementById('btnLogout').classList.remove('hidden');
+  document.getElementById('roleBanner').innerText = roleText;
+  renderAll();
+}
+function logout() {
+  currentRole = null;
+  document.getElementById('appMain').classList.add('hidden');
+  document.getElementById('btnLogout').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function switchTab(tabId, el) {
+  document.querySelectorAll('.tab-sec').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  if (el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+}
+
+function checkTrialLimit() {
+  if (!state.activated && state.invoices.length >= 10) {
+    alert('⚠️ انتهت الفترة التجريبية (10 فواتير)! يرجى تفعيل النسخة الكاملة من نافذة التفعيل، علماً أن منصة التواصل تبقى مفتوحة لك مجاناً.');
+    openActivationModal();
+    return false;
+  }
+  return true;
+}
+
+// الفواتير مع دعم التعديل للمدير
+function saveInvoice() {
+  const editId = document.getElementById('editInvId').value;
+  if (!editId && !checkTrialLimit()) return;
+
+  const type = document.getElementById('invType').value;
+  const customer = document.getElementById('invCustomer').value.trim() || 'عميل نقدي';
+  const item = document.getElementById('invItem').value.trim();
+  const qty = parseFloat(document.getElementById('invQty').value) || 1;
+  const price = parseFloat(document.getElementById('invPrice').value) || 0;
+  const fundId = parseInt(document.getElementById('invFund').value);
+
+  if (!item || price <= 0) return alert('يرجى إدخال اسم الصنف والسعر');
+  const total = qty * price;
+
+  if (editId) {
+    if (currentRole !== 'admin') return alert('⛔ عذراً، صلاحية تعديل الفواتير متاحة للمدير العام (1234) فقط!');
+    const idx = state.invoices.findIndex(x => x.id == editId);
+    if (idx > -1) {
+      const old = state.invoices[idx];
+      adjustFundBalance(old.fundId, old.type === 'بيع' ? -old.total : old.total);
+      state.invoices[idx] = { ...old, type, customer, item, qty, price, total, fundId };
+      adjustFundBalance(fundId, type === 'بيع' ? total : -total);
+      alert('✅ تم تعديل الفاتورة وتحديث رصيد الصندوق بنجاح!');
+    }
+  } else {
+    const newInv = { id: Date.now(), num: state.invoices.length + 1, type, customer, item, qty, price, total, fundId, date: new Date().toLocaleDateString('ar-YE') };
+    state.invoices.unshift(newInv);
+    adjustFundBalance(fundId, type === 'بيع' ? total : -total);
+    alert('✅ تم حفظ الفاتورة بنجاح!');
+  }
+  resetInvoiceForm();
+  saveState();
+}
+
+function editInvoice(id) {
+  if (currentRole !== 'admin') return alert('⛔ تعديل الفواتير متاح للمدير العام فقط (رمز 1234)');
+  const inv = state.invoices.find(x => x.id == id);
+  if (!inv) return;
+  document.getElementById('editInvId').value = inv.id;
+  document.getElementById('invType').value = inv.type;
+  document.getElementById('invCustomer').value = inv.customer;
+  document.getElementById('invItem').value = inv.item;
+  document.getElementById('invQty').value = inv.qty;
+  document.getElementById('invPrice').value = inv.price;
+  document.getElementById('invFund').value = inv.fundId;
+  window.scrollTo(0, 0);
+}
+
+function deleteInvoice(id) {
+  if (currentRole !== 'admin') return alert('⛔ حذف الفواتير متاح للمدير العام فقط');
+  if (!confirm('هل أنت متأكد من حذف هذه الفاتورة وعكس أثرها المالي؟')) return;
+  const idx = state.invoices.findIndex(x => x.id == id);
+  if (idx > -1) {
+    const inv = state.invoices[idx];
+    adjustFundBalance(inv.fundId, inv.type === 'بيع' ? -inv.total : inv.total);
+    state.invoices.splice(idx, 1);
+    saveState();
+  }
+}
+
+function resetInvoiceForm() {
+  document.getElementById('editInvId').value = '';
+  document.getElementById('invCustomer').value = '';
+  document.getElementById('invItem').value = '';
+  document.getElementById('invQty').value = '1';
+  document.getElementById('invPrice').value = '';
+}
+
+// السندات والقيود مع دعم التعديل للمدير
+function saveVoucher() {
+  const editId = document.getElementById('editVouchId').value;
+  const type = document.getElementById('vouchType').value;
+  const party = document.getElementById('vouchParty').value.trim();
+  const amount = parseFloat(document.getElementById('vouchAmount').value) || 0;
+  const note = document.getElementById('vouchNote').value.trim();
+  const fundId = parseInt(document.getElementById('vouchFund').value);
+
+  if (!party || amount <= 0) return alert('يرجى إدخال اسم الحساب والمبلغ');
+
+  if (editId) {
+    if (currentRole !== 'admin') return alert('⛔ تعديل السندات والقيود متاح للمدير العام فقط (1234)');
+    const idx = state.vouchers.findIndex(x => x.id == editId);
+    if (idx > -1) {
+      const old = state.vouchers[idx];
+      if (old.type === 'سند قبض') adjustFundBalance(old.fundId, -old.amount);
+      if (old.type === 'سند صرف') adjustFundBalance(old.fundId, old.amount);
+      state.vouchers[idx] = { ...old, type, party, amount, note, fundId };
+      if (type === 'سند قبض') adjustFundBalance(fundId, amount);
+      if (type === 'سند صرف') adjustFundBalance(fundId, -amount);
+      alert('✅ تم تعديل العملية وتحديث الأرصدة بنجاح!');
+    }
+  } else {
+    state.vouchers.unshift({ id: Date.now(), type, party, amount, note, fundId, date: new Date().toLocaleDateString('ar-YE') });
+    if (type === 'سند قبض') adjustFundBalance(fundId, amount);
+    if (type === 'سند صرف') adjustFundBalance(fundId, -amount);
+    alert('✅ تم حفظ العملية بنجاح!');
+  }
+  resetVoucherForm();
+  saveState();
+}
+
+function editVoucher(id) {
+  if (currentRole !== 'admin') return alert('⛔ تعديل السندات والقيود متاح للمدير العام فقط');
+  const v = state.vouchers.find(x => x.id == id);
+  if (!v) return;
+  document.getElementById('editVouchId').value = v.id;
+  document.getElementById('vouchType').value = v.type;
+  document.getElementById('vouchParty').value = v.party;
+  document.getElementById('vouchAmount').value = v.amount;
+  document.getElementById('vouchNote').value = v.note;
+  document.getElementById('vouchFund').value = v.fundId;
+  window.scrollTo(0, 0);
+}
+
+function deleteVoucher(id) {
+  if (currentRole !== 'admin') return alert('⛔ الحذف متاح للمدير العام فقط');
+  if (!confirm('حذف هذه العملية وعكس أثرها المالي؟')) return;
+  const idx = state.vouchers.findIndex(x => x.id == id);
+  if (idx > -1) {
+    const v = state.vouchers[idx];
+    if (v.type === 'سند قبض') adjustFundBalance(v.fundId, -v.amount);
+    if (v.type === 'سند صرف') adjustFundBalance(v.fundId, v.amount);
+    state.vouchers.splice(idx, 1);
+    saveState();
+  }
+}
+
+function resetVoucherForm() {
+  document.getElementById('editVouchId').value = '';
+  document.getElementById('vouchParty').value = '';
+  document.getElementById('vouchAmount').value = '';
+  document.getElementById('vouchNote').value = '';
+}
+
+// الصناديق والبنوك
+function addFund() {
+  const name = document.getElementById('fundName').value.trim();
+  const type = document.getElementById('fundCategory').value;
+  const balance = parseFloat(document.getElementById('fundBalance').value) || 0;
+  if (!name) return alert('اكتب اسم الصندوق أو البنك');
+  state.funds.push({ id: Date.now(), name, type, balance });
+  document.getElementById('fundName').value = '';
+  document.getElementById('fundBalance').value = '';
+  saveState();
+}
+function adjustFundBalance(id, delta) {
+  const f = state.funds.find(x => x.id == id);
+  if (f) f.balance = (parseFloat(f.balance) || 0) + delta;
+}
+
+function renderAll() {
+  const totalSales = state.invoices.filter(x => x.type === 'بيع').reduce((s, x) => s + x.total, 0);
+  const totalFunds = state.funds.reduce((s, x) => s + (parseFloat(x.balance) || 0), 0);
+  document.getElementById('statSales').innerText = totalSales.toLocaleString();
+  document.getElementById('statFunds').innerText = totalFunds.toLocaleString();
+  document.getElementById('statInvCount').innerText = state.invoices.length;
+  document.getElementById('statItemsCount').innerText = new Set(state.invoices.map(x => x.item)).size;
+  document.getElementById('trialBadge').innerText = state.activated ? 'مُفعّل بالكامل ✓' : `تجريبي: ${state.invoices.length}/10 فواتير`;
+
+  const fundOpts = state.funds.map(f => `<option value="${f.id}">${f.name} (${f.balance})</option>`).join('');
+  document.getElementById('invFund').innerHTML = fundOpts;
+  document.getElementById('vouchFund').innerHTML = fundOpts;
+
+  document.getElementById('invTableBody').innerHTML = state.invoices.map(inv => `
+    <tr>
+      <td>${inv.num}</td>
+      <td>${inv.type}</td>
+      <td>${inv.customer}</td>
+      <td>${inv.item} (${inv.qty})</td>
+      <td><b>${inv.total}</b></td>
+      <td>
+        ${currentRole === 'admin' ? `<button class="btn btn-gold" style="padding:3px 6px;font-size:11px;" onclick="editInvoice(${inv.id})">✏️</button> <button class="btn btn-red" style="padding:3px 6px;font-size:11px;" onclick="deleteInvoice(${inv.id})">🗑️</button>` : '<span class="badge badge-gold">مقفل</span>'}
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('vouchTableBody').innerHTML = state.vouchers.map(v => `
+    <tr>
+      <td>${v.type}</td>
+      <td>${v.party}</td>
+      <td><b>${v.amount}</b></td>
+      <td>${v.note || '-'}</td>
+      <td>
+        ${currentRole === 'admin' ? `<button class="btn btn-gold" style="padding:3px 6px;font-size:11px;" onclick="editVoucher(${v.id})">✏️</button> <button class="btn btn-red" style="padding:3px 6px;font-size:11px;" onclick="deleteVoucher(${v.id})">🗑️</button>` : '<span class="badge badge-gold">مقفل</span>'}
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('fundsTableBody').innerHTML = state.funds.map(f => `
+    <tr><td><b>${f.name}</b></td><td>${f.type}</td><td><b>${f.balance.toLocaleString()}</b></td><td><span class="badge badge-green">نشط</span></td></tr>
+  `).join('');
+}
+
+// التفعيل والنسخ
+function openActivationModal() {
+  document.getElementById('deviceIdText').innerText = state.deviceId;
+  const msg = encodeURIComponent(`مرحباً، أرغب بتفعيل تطبيق صلالة للمحاسبة V10.
+بصمة الجهاز: ${state.deviceId}`);
+  document.getElementById('waOrderBtn').href = `https://wa.me/967777359762?text=${msg}`;
+  document.getElementById('activationModal').classList.remove('hidden');
+}
+function activateApp() {
+  const code = document.getElementById('actCodeInput').value.trim().toUpperCase();
+  if (code.startsWith('SACT-') && code.length >= 8) {
+    state.activated = true;
+    saveState();
+    closeModal('activationModal');
+    alert('🎉 مبارك! تم تفعيل تطبيق صلالة للمحاسبة V10 مدى الحياة!');
+  } else {
+    alert('❌ كود التفعيل غير صحيح! يرجى طلبه عبر واتساب.');
+  }
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Salalah_Backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      state = JSON.parse(e.target.result);
+      saveState();
+      alert('✅ تم استعادة النسخة الاحتياطية بنجاح!');
+    } catch(err) { alert('❌ ملف غير صالح'); }
+  };
+  reader.readAsText(file);
+}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ================= نظام تواصل صلالة السحابي (Firebase + ZegoCloud) =================
+let activePeer = null;
+let mediaRecorder = null;
+let audioChunks = [];
+
+function openChatHub() {
+  document.getElementById('chatModal').classList.remove('hidden');
+  if (state.chatProfile) {
+    document.getElementById('chatSetup').classList.add('hidden');
+    document.getElementById('chatHome').classList.remove('hidden');
+    document.getElementById('myProfileLabel').innerText = `👤 ${state.chatProfile.name} (${state.chatProfile.phone})`;
+    renderContacts();
+  }
+}
+function saveChatProfile() {
+  const name = document.getElementById('myChatName').value.trim();
+  const phone = document.getElementById('myChatPhone').value.trim().replace(/\s+/g, '');
+  if (!name || phone.length < 6) return alert('يرجى إدخال اسمك ورقم هاتفك الصحيح');
+  state.chatProfile = { name, phone };
+  if (dbRef) dbRef.ref('users/' + phone).set({ name, phone, lastSeen: Date.now() });
+  saveState();
+  openChatHub();
+}
+function showAddContact() {
+  document.getElementById('addContactBox').classList.toggle('hidden');
+}
+function addContact() {
+  const name = document.getElementById('newContactName').value.trim();
+  const phone = document.getElementById('newContactPhone').value.trim().replace(/\s+/g, '');
+  if (!name || phone.length < 6) return alert('أدخل اسم ورقم الشخص الآخر');
+  if (!state.contacts.find(c => c.phone === phone)) {
+    state.contacts.push({ name, phone });
+    saveState();
+  }
+  document.getElementById('newContactName').value = '';
+  document.getElementById('newContactPhone').value = '';
+  document.getElementById('addContactBox').classList.add('hidden');
+  renderContacts();
+}
+function renderContacts() {
+  const box = document.getElementById('contactsList');
+  if (!state.contacts.length) {
+    box.innerHTML = '<p style="text-align:center;color:#64748B;font-size:12px;padding:15px;">لا توجد محادثات بعد. اضغط "+ محادثة جديدة" وأضف رقم أي مستخدم.</p>';
+    return;
+  }
+  box.innerHTML = state.contacts.map(c => `
+    <div class="chat-list-item" onclick="openRoom('${c.phone}','${c.name}')">
+      <div><b>👤 ${c.name}</b><div style="font-size:11px;color:#64748B;">${c.phone}</div></div>
+      <span class="btn btn-gold" style="padding:4px 10px;font-size:11px;">فتح 💬</span>
+    </div>
+  `).join('');
+}
+function getRoomId(p1, p2) {
+  return [p1, p2].sort().join('_');
+}
+function openRoom(phone, name) {
+  activePeer = { phone, name };
+  document.getElementById('chatHome').classList.add('hidden');
+  document.getElementById('chatRoom').classList.remove('hidden');
+  document.getElementById('zegoContainer').classList.add('hidden');
+  document.getElementById('activePeerName').innerText = `${name} (${phone})`;
+  const roomId = getRoomId(state.chatProfile.phone, phone);
+  const msgBox = document.getElementById('messagesBox');
+  msgBox.innerHTML = '<div style="text-align:center;font-size:11px;color:#64748B;">جاري الاتصال بالسحابة...</div>';
+
+  if (dbRef) {
+    dbRef.ref('chats/' + roomId).off();
+    dbRef.ref('chats/' + roomId).limitToLast(50).on('value', snap => {
+      const data = snap.val() || {};
+      msgBox.innerHTML = Object.values(data).map(m => {
+        const isMe = m.sender === state.chatProfile.phone;
+        let body = m.text || '';
+        if (m.type === 'audio') body = `<audio controls src="${m.fileData}" style="max-width:200px;height:34px;"></audio>`;
+        if (m.type === 'image') body = `<img src="${m.fileData}" style="max-width:180px;border-radius:8px;">`;
+        if (m.type === 'file') body = `<a href="${m.fileData}" download="${m.fileName}" style="color:#0A192F;font-weight:800;">📄 تحميل: ${m.fileName}</a>`;
+        return `<div class="msg ${isMe ? 'msg-me' : 'msg-other'}"><div>${body}</div><div class="msg-time">${m.time || ''}</div></div>`;
+      }).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    });
+  }
+}
+function backToContacts() {
+  document.getElementById('chatRoom').classList.add('hidden');
+  document.getElementById('zegoContainer').classList.add('hidden');
+  document.getElementById('chatHome').classList.remove('hidden');
+}
+function sendTextMsg() {
+  const input = document.getElementById('chatTextInput');
+  const text = input.value.trim();
+  if (!text || !activePeer || !dbRef) return;
+  const roomId = getRoomId(state.chatProfile.phone, activePeer.phone);
+  dbRef.ref('chats/' + roomId).push({
+    sender: state.chatProfile.phone,
+    type: 'text',
+    text,
+    time: new Date().toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' })
+  });
+  input.value = '';
+}
+function sendChatFile(input) {
+  const file = input.files[0];
+  if (!file || !activePeer || !dbRef) return;
+  if (file.size > 2 * 1024 * 1024) return alert('الحد الأقصى لحجم الملف في السحابة 2 ميجابايت');
+  const reader = new FileReader();
+  reader.onload = e => {
+    const roomId = getRoomId(state.chatProfile.phone, activePeer.phone);
+    const isImg = file.type.startsWith('image/');
+    dbRef.ref('chats/' + roomId).push({
+      sender: state.chatProfile.phone,
+      type: isImg ? 'image' : 'file',
+      fileName: file.name,
+      fileData: e.target.result,
+      time: new Date().toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' })
+    });
+  };
+  reader.readAsDataURL(file);
+}
+async function toggleVoiceRecord() {
+  const btn = document.getElementById('btnRec');
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    btn.innerText = '🎤';
+    btn.style.background = '';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.onload = e => {
+        const roomId = getRoomId(state.chatProfile.phone, activePeer.phone);
+        if (dbRef) {
+          dbRef.ref('chats/' + roomId).push({
+            sender: state.chatProfile.phone,
+            type: 'audio',
+            fileData: e.target.result,
+            time: new Date().toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' })
+          });
+        }
+      };
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start();
+    btn.innerText = '⏹️';
+    btn.style.background = '#DC2626';
+  } catch (err) {
+    alert('يرجى السماح بصلاحية الميكروفون لتسجيل الرسائل الصوتية');
+  }
+}
+
+// الاتصال الصوتي والمرئي عبر ZegoCloud
+function startZegoCall(isVideo) {
+  if (!activePeer) return;
+  const roomID = getRoomId(state.chatProfile.phone, activePeer.phone);
+  if (dbRef) {
+    dbRef.ref('chats/' + roomID).push({
+      sender: state.chatProfile.phone,
+      type: 'text',
+      text: isVideo ? '📹 بدأ مكالمة فيديو مباشرة — اضغط أيقونة الكاميرا في الأعلى للانضمام' : '📞 بدأ مكالمة صوتية مباشرة — اضغط أيقونة الهاتف في الأعلى للانضمام',
+      time: new Date().toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' })
+    });
+  }
+  const container = document.getElementById('zegoContainer');
+  container.classList.remove('hidden');
+  const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
+    ZEGO_APP_ID,
+    ZEGO_SERVER_SECRET,
+    roomID,
+    state.chatProfile.phone,
+    state.chatProfile.name
+  );
+  const zp = ZegoUIKitPrebuilt.create(kitToken);
+  zp.joinRoom({
+    container: container,
+    scenario: { mode: ZegoUIKitPrebuilt.OneONOneCall },
+    turnOnCameraWhenJoining: isVideo,
+    turnOnMicrophoneWhenJoining: true,
+    showPreJoinView: false
+  });
+}
+</script>
+</body>
+</html>
