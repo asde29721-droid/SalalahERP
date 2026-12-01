@@ -14,12 +14,16 @@ jobs:
           java-version: '17'
       - name: Install and Add Android
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/contacts
           npx cap add android
           npx cap sync android
-      - name: Add Permissions
+      - name: Set App Icon & Permissions
         run: |
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/><uses-permission android:name="android.permission.CAMERA" \/><uses-permission android:name="android.permission.RECORD_AUDIO" \/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>/g' android/app/src/main/AndroidManifest.xml
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            cp icon.png android/app/src/main/res/$dir/ic_launcher.png
+            cp icon.png android/app/src/main/res/$dir/ic_launcher_round.png
+          done
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/><uses-permission android:name="android.permission.READ_CONTACTS" \/><uses-permission android:name="android.permission.CAMERA" \/><uses-permission android:name="android.permission.RECORD_AUDIO" \/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>/g' android/app/src/main/AndroidManifest.xml
       - name: Build APK
         run: |
           cd android
@@ -27,5 +31,5 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Salalah-ERP-V10-Cloud
+          name: Salalah-ERP-V11-Pro
           path: android/app/build/outputs/apk/debug/app-debug.apk
